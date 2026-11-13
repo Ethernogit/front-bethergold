@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } 
 import { debounceTime, distinctUntilChanged, switchMap, catchError, map } from 'rxjs/operators';
 import { of, Observable } from 'rxjs';
 import { ClientService, Client } from '../../../../../shared/services/client.service';
+import { apiErrorMessage } from '../../../../../shared/utils/api-error';
 
 @Component({
     selector: 'app-client-selection-modal',
@@ -21,10 +22,13 @@ export class ClientSelectionModalComponent implements OnInit {
     // Search Results
     searchResults$: Observable<Client[]>;
     isLoadingSearch = false;
+    // Si la búsqueda falla (p. ej. 403 sin clients:read) se dice por qué, en vez de "No se encontraron clientes"
+    searchError: string | null = null;
 
     // Create Form
     createForm: FormGroup;
     isCreating = false;
+    createError: string | null = null;
 
     constructor(
         private clientService: ClientService,
@@ -42,6 +46,7 @@ export class ClientSelectionModalComponent implements OnInit {
             debounceTime(300),
             distinctUntilChanged(),
             switchMap(term => {
+                this.searchError = null;
                 if (!term || term.length < 2) return of([]);
                 this.isLoadingSearch = true;
                 return this.clientService.getClients({ q: term }).pipe(
@@ -56,7 +61,10 @@ export class ClientSelectionModalComponent implements OnInit {
                         }
                         return [];
                     }),
-                    catchError(() => of([])),
+                    catchError(err => {
+                        this.searchError = apiErrorMessage(err, 'No se pudo buscar clientes. Intenta de nuevo.');
+                        return of([]);
+                    }),
                     map(results => {
                         this.isLoadingSearch = false;
                         return results;
@@ -91,6 +99,7 @@ export class ClientSelectionModalComponent implements OnInit {
         }
 
         this.isCreating = true;
+        this.createError = null;
         const newClient: Partial<Client> = {
             ...this.createForm.value,
             status: 'active'
@@ -101,8 +110,9 @@ export class ClientSelectionModalComponent implements OnInit {
                 this.isCreating = false;
                 this.select.emit(res.data);
             },
-            error: (err: any) => {
+            error: (err: unknown) => {
                 console.error('Error creating client', err);
+                this.createError = apiErrorMessage(err, 'No se pudo crear el cliente. Intenta de nuevo.');
                 this.isCreating = false;
             }
         });

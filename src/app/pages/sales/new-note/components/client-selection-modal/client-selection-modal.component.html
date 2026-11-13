@@ -70,7 +70,19 @@
                                 <span class="font-instrument text-theme-sm font-medium">Buscando...</span>
                             </div>
 
-                            <div *ngIf="!isLoadingSearch && clients.length === 0 && (searchControl.value || '').length > 1"
+                            <div *ngIf="!isLoadingSearch && searchError" role="alert"
+                                class="flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 p-4 font-instrument text-theme-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="mt-0.5 shrink-0">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                                <p>{{ searchError }}</p>
+                            </div>
+
+                            <div *ngIf="!isLoadingSearch && !searchError && clients.length === 0 && (searchControl.value || '').length > 1"
                                 class="text-center py-12 rounded-xl bg-[#F5F0EC] dark:bg-[#3a383d] border border-dashed border-[#E8D9A0] dark:border-[#4A474D]">
                                 <div class="flex justify-center mb-3">
                                     <div
@@ -182,6 +194,18 @@
                                 <input type="email" formControlName="email"
                                     class="w-full p-3 bg-white dark:bg-[#3a383d] border border-[#E8D9A0] dark:border-[#4A474D] rounded-xl text-[#191817] dark:text-white focus:ring-2 focus:ring-[#C69214] focus:border-transparent font-instrument text-theme-sm transition-shadow">
                             </div>
+                        </div>
+
+                        <div *ngIf="createError" role="alert"
+                            class="flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 p-4 font-instrument text-theme-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="mt-0.5 shrink-0">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <p>{{ createError }}</p>
                         </div>
                     </form>
                 </div>
