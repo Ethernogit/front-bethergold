@@ -1003,3 +1003,10 @@ pre[class*="language-"] {
 pre[class*="language-"].line-numbers {
   padding-left: 2.8em !important;
 }
+
+/* Tutorial (driver.js): la sombra que resalta cada paso pone su z-index en línea (10000) y quedaba
+   debajo de las ventanas (z-999999) y del menú lateral (z-[100001]). El globo con el texto
+   (z 1000000000) ya va encima de todo. */
+.driver-overlay {
+  z-index: 1000000 !important;
+}

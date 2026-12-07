@@ -61,7 +61,7 @@
                             Tutorial
                         </button>
 
-                        <button (click)="openFilters()"
+                        <button (click)="openFilters()" id="tour-products-filter"
                             class="inline-flex items-center gap-2 rounded-xl border border-[#E8D9A0] bg-white px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] shadow-theme-sm transition-all hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-gray-300 dark:hover:bg-white/5">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -85,7 +85,7 @@
             </div>
 
             <!-- Table -->
-            <div class="flex-1 overflow-auto p-0 z-0">
+            <div class="flex-1 overflow-auto p-0 z-0" id="tour-products-table">
                 @if (loading()) {
                 <div class="flex justify-center py-10">
                     <div
@@ -283,7 +283,7 @@
             </div>
 
             <!-- Pagination Controls -->
-            <div
+            <div id="tour-products-pagination"
                 class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-[#E8D9A0] px-4 py-3 dark:border-[#4A474D] sm:px-6 shrink-0 bg-white dark:bg-[#232126] rounded-b-2xl">
                 <div class="flex items-center gap-2">
                     <p class="font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">Items por
