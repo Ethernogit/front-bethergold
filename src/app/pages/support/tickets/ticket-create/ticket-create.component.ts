@@ -16,6 +16,13 @@ export class TicketCreateComponent {
     ticketForm: FormGroup;
     isSubmitting = false;
 
+    // Same three options and values as before; only the look changed
+    readonly typeOptions = [
+        { value: 'bug', label: 'Error / Fallo' },
+        { value: 'feature_request', label: 'Sugerencia' },
+        { value: 'other', label: 'Otro' }
+    ];
+
     constructor(
         private fb: FormBuilder,
         private supportService: SupportService

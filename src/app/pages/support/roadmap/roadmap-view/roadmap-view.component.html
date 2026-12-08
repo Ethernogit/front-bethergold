@@ -1,128 +1,129 @@
-<div class="mb-6 flex justify-between items-center">
+<div class="mb-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
     <div>
-        <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Futuras Funciones (Roadmap)</h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400">Descubre lo que estamos construyendo y lo que vendrá
-            después.</p>
+        <h2 class="font-instrument text-theme-xl font-semibold text-[#191817] dark:text-white">Futuras Funciones</h2>
+        <p class="mt-0.5 font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+            Lo que estamos construyendo y lo que viene después.</p>
     </div>
-    <button (click)="showForm = !showForm"
-        class="flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+    <button type="button" (click)="showForm = !showForm"
+        class="flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-br from-[#C69214] to-[#FAC600] px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] shadow-theme-sm transition-all hover:from-[#9A6F0A] hover:to-[#C69214] hover:shadow-theme-md active:scale-[0.98] dark:text-white">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-        <span>Agregar Función</span>
+        Agregar Función
     </button>
 </div>
 
-<!-- Add Item Form -->
-<div *ngIf="showForm"
-    class="mb-6 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+<!-- Add item form -->
+@if (showForm) {
+<div class="mb-6 rounded-xl border border-[#E8D9A0] bg-white p-5 shadow-theme-sm dark:border-[#4A474D] dark:bg-[#3a383d]">
     <div class="flex flex-col gap-4">
         <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Título</label>
-            <input type="text" [(ngModel)]="newItem.title"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            <label for="roadmap-title" class="mb-1.5 block font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">Título</label>
+            <input id="roadmap-title" type="text" [(ngModel)]="newItem.title"
+                class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3.5 py-2.5 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 dark:border-[#4A474D] dark:bg-[#232126] dark:text-white">
         </div>
         <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Descripción</label>
-            <textarea [(ngModel)]="newItem.description" rows="3"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500"></textarea>
+            <label for="roadmap-description" class="mb-1.5 block font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">Descripción</label>
+            <textarea id="roadmap-description" [(ngModel)]="newItem.description" rows="3"
+                class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3.5 py-2.5 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 dark:border-[#4A474D] dark:bg-[#232126] dark:text-white"></textarea>
         </div>
-        <div class="flex justify-end gap-3">
-            <button (click)="showForm = false"
-                class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" (click)="showForm = false"
+                class="rounded-xl border border-[#E8D9A0] bg-white px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] transition-all hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-gray-300 dark:hover:bg-white/5">
                 Cancelar
             </button>
-            <button (click)="createItem()" [disabled]="!newItem.title || isSubmitting"
-                class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="button" (click)="createItem()" [disabled]="!newItem.title || isSubmitting"
+                class="rounded-xl bg-gradient-to-br from-[#C69214] to-[#FAC600] px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] shadow-theme-sm transition-all hover:from-[#9A6F0A] hover:to-[#C69214] disabled:cursor-not-allowed disabled:opacity-60 dark:text-white">
                 {{ isSubmitting ? 'Guardando...' : 'Guardar Función' }}
             </button>
         </div>
     </div>
 </div>
+}
 
 <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
 
-    <!-- In Progress -->
-    <div class="flex flex-col gap-4">
-        <div class="flex items-center gap-3 mb-2 px-1">
-            <span
-                class="flex h-4 w-4 rounded-full bg-warning-500 border-2 border-white dark:border-gray-800 shadow-sm"></span>
-            <h3 class="font-bold text-lg text-gray-800 dark:text-white">En Desarrollo</h3>
-            <span
-                class="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+    <!-- In progress -->
+    <div class="flex flex-col gap-3">
+        <div class="mb-1 flex items-center gap-2.5 px-1">
+            <span class="size-2.5 rounded-full bg-warning-500"></span>
+            <h3 class="font-instrument text-lg font-semibold text-[#191817] dark:text-white">En Desarrollo</h3>
+            <span class="ml-auto rounded-full bg-[#FBF0C9] px-2 py-0.5 font-instrument text-theme-xs font-semibold text-[#9A6F0A] dark:bg-[#4A474D] dark:text-[#E8C97A]">
                 {{ getItemsByStatus('in_progress').length }}
             </span>
         </div>
-        <div *ngFor="let item of getItemsByStatus('in_progress')"
-            class="group rounded-lg border border-gray-200 bg-white p-5 shadow-theme-sm hover:shadow-theme-md transition-shadow dark:border-gray-700 dark:bg-gray-800">
-            <h4
-                class="font-semibold text-gray-900 dark:text-white mb-2 leading-tight group-hover:text-brand-500 transition-colors">
+        @for (item of getItemsByStatus('in_progress'); track item._id) {
+        <div class="group rounded-xl border border-[#E8D9A0] bg-white p-5 shadow-theme-sm transition-shadow hover:shadow-theme-md dark:border-[#4A474D] dark:bg-[#3a383d]">
+            <h4 class="font-instrument font-semibold leading-tight text-[#191817] transition-colors group-hover:text-[#9A6F0A] dark:text-white dark:group-hover:text-[#E8C97A]">
                 {{ item.title }}
             </h4>
-            <div class="h-px w-full bg-gray-100 dark:bg-gray-700 my-3"></div>
-            <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{{ item.description }}</p>
+            <div class="my-3 h-px w-full bg-[#E8D9A0]/60 dark:bg-[#4A474D]"></div>
+            <p class="font-instrument text-theme-sm leading-relaxed text-[#46424A] dark:text-gray-300">{{ item.description }}</p>
         </div>
-        <div *ngIf="getItemsByStatus('in_progress').length === 0 && !isLoading"
-            class="p-4 rounded-lg border border-dashed border-gray-200 dark:border-gray-700 text-center">
-            <p class="text-sm text-gray-500 italic">No hay funciones en desarrollo activo.</p>
+        } @empty {
+        @if (!isLoading) {
+        <div class="rounded-xl border border-dashed border-[#E8D9A0] p-4 text-center dark:border-[#4A474D]">
+            <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">No hay funciones en desarrollo activo.</p>
         </div>
+        }
+        }
     </div>
 
     <!-- Planned -->
-    <div class="flex flex-col gap-4">
-        <div class="flex items-center gap-3 mb-2 px-1">
-            <span
-                class="flex h-4 w-4 rounded-full bg-brand-500 border-2 border-white dark:border-gray-800 shadow-sm"></span>
-            <h3 class="font-bold text-lg text-gray-800 dark:text-white">Próximamente</h3>
-            <span
-                class="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+    <div class="flex flex-col gap-3">
+        <div class="mb-1 flex items-center gap-2.5 px-1">
+            <span class="size-2.5 rounded-full bg-[#C69214]"></span>
+            <h3 class="font-instrument text-lg font-semibold text-[#191817] dark:text-white">Próximamente</h3>
+            <span class="ml-auto rounded-full bg-[#FBF0C9] px-2 py-0.5 font-instrument text-theme-xs font-semibold text-[#9A6F0A] dark:bg-[#4A474D] dark:text-[#E8C97A]">
                 {{ getItemsByStatus('planned').length }}
             </span>
         </div>
-        <div *ngFor="let item of getItemsByStatus('planned')"
-            class="group rounded-lg border border-gray-200 bg-white p-5 shadow-theme-sm hover:shadow-theme-md transition-shadow dark:border-gray-700 dark:bg-gray-800">
-            <h4
-                class="font-semibold text-gray-900 dark:text-white mb-2 leading-tight group-hover:text-brand-500 transition-colors">
+        @for (item of getItemsByStatus('planned'); track item._id) {
+        <div class="group rounded-xl border border-[#E8D9A0] bg-white p-5 shadow-theme-sm transition-shadow hover:shadow-theme-md dark:border-[#4A474D] dark:bg-[#3a383d]">
+            <h4 class="font-instrument font-semibold leading-tight text-[#191817] transition-colors group-hover:text-[#9A6F0A] dark:text-white dark:group-hover:text-[#E8C97A]">
                 {{ item.title }}
             </h4>
-            <div class="h-px w-full bg-gray-100 dark:bg-gray-700 my-3"></div>
-            <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{{ item.description }}</p>
+            <div class="my-3 h-px w-full bg-[#E8D9A0]/60 dark:bg-[#4A474D]"></div>
+            <p class="font-instrument text-theme-sm leading-relaxed text-[#46424A] dark:text-gray-300">{{ item.description }}</p>
         </div>
-        <div *ngIf="getItemsByStatus('planned').length === 0 && !isLoading"
-            class="p-4 rounded-lg border border-dashed border-gray-200 dark:border-gray-700 text-center">
-            <p class="text-sm text-gray-500 italic">No hay funciones planificadas visiblemente.</p>
+        } @empty {
+        @if (!isLoading) {
+        <div class="rounded-xl border border-dashed border-[#E8D9A0] p-4 text-center dark:border-[#4A474D]">
+            <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">No hay funciones planificadas visiblemente.</p>
         </div>
+        }
+        }
     </div>
 
     <!-- Completed -->
-    <div class="flex flex-col gap-4">
-        <div class="flex items-center gap-3 mb-2 px-1">
-            <span
-                class="flex h-4 w-4 rounded-full bg-success-500 border-2 border-white dark:border-gray-800 shadow-sm"></span>
-            <h3 class="font-bold text-lg text-gray-800 dark:text-white">Listo / Lanzado</h3>
-            <span
-                class="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+    <div class="flex flex-col gap-3">
+        <div class="mb-1 flex items-center gap-2.5 px-1">
+            <span class="size-2.5 rounded-full bg-success-500"></span>
+            <h3 class="font-instrument text-lg font-semibold text-[#191817] dark:text-white">Listo / Lanzado</h3>
+            <span class="ml-auto rounded-full bg-[#FBF0C9] px-2 py-0.5 font-instrument text-theme-xs font-semibold text-[#9A6F0A] dark:bg-[#4A474D] dark:text-[#E8C97A]">
                 {{ getItemsByStatus('completed').length }}
             </span>
         </div>
-        <div *ngFor="let item of getItemsByStatus('completed')"
-            class="rounded-lg border border-gray-200 bg-white p-5 shadow-theme-sm dark:border-gray-700 dark:bg-gray-800 opacity-75 hover:opacity-100 transition-opacity">
-            <div class="flex items-start justify-between">
-                <h4
-                    class="font-semibold text-gray-900 dark:text-white mb-2 leading-tight line-through decoration-gray-400 dark:decoration-gray-500">
+        @for (item of getItemsByStatus('completed'); track item._id) {
+        <div class="rounded-xl border border-[#E8D9A0] bg-white p-5 opacity-75 shadow-theme-sm transition-opacity hover:opacity-100 dark:border-[#4A474D] dark:bg-[#3a383d]">
+            <div class="flex items-start justify-between gap-2">
+                <h4 class="font-instrument font-semibold leading-tight text-[#191817] line-through decoration-[#6B6560] dark:text-white dark:decoration-gray-500">
                     {{ item.title }}
                 </h4>
-                <svg class="w-5 h-5 text-success-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="h-5 w-5 shrink-0 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
             </div>
-            <div class="h-px w-full bg-gray-100 dark:bg-gray-700 my-3"></div>
-            <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{{ item.description }}</p>
+            <div class="my-3 h-px w-full bg-[#E8D9A0]/60 dark:bg-[#4A474D]"></div>
+            <p class="font-instrument text-theme-sm leading-relaxed text-[#46424A] dark:text-gray-300">{{ item.description }}</p>
         </div>
-        <div *ngIf="getItemsByStatus('completed').length === 0 && !isLoading"
-            class="p-4 rounded-lg border border-dashed border-gray-200 dark:border-gray-700 text-center">
-            <p class="text-sm text-gray-500 italic">No hay funciones completadas recientemente.</p>
+        } @empty {
+        @if (!isLoading) {
+        <div class="rounded-xl border border-dashed border-[#E8D9A0] p-4 text-center dark:border-[#4A474D]">
+            <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">No hay funciones completadas recientemente.</p>
         </div>
+        }
+        }
     </div>
 
 </div>

@@ -49,13 +49,30 @@ export class TicketListComponent implements OnInit {
         }
     }
 
+    // Same status pill as Descuentos: gold = waiting, orange = being worked on, green = done, gray = closed
     getStatusClass(status: string): string {
         switch (status) {
-            case 'open': return 'bg-success/10 text-success';
-            case 'in_progress': return 'bg-warning/10 text-warning';
-            case 'resolved': return 'bg-primary/10 text-primary';
-            case 'closed': return 'bg-danger/10 text-danger';
-            default: return 'bg-gray-100 text-gray-600';
+            case 'open': return 'bg-[#FBF0C9] text-[#9A6F0A] dark:bg-[#4A474D] dark:text-[#E8C97A]';
+            case 'in_progress': return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400';
+            case 'resolved': return 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-400';
+            default: return 'bg-[#F5F0EC] text-[#46424A] dark:bg-white/5 dark:text-gray-400';
+        }
+    }
+
+    getStatusDot(status: string): string {
+        switch (status) {
+            case 'open': return 'bg-[#C69214]';
+            case 'in_progress': return 'bg-warning-500';
+            case 'resolved': return 'bg-success-500';
+            default: return 'bg-[#6B6560]';
+        }
+    }
+
+    getTypeLabel(type: string): string {
+        switch (type) {
+            case 'bug': return 'Error';
+            case 'feature_request': return 'Solicitud';
+            default: return 'Otro';
         }
     }
 
