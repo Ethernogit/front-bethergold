@@ -31,13 +31,24 @@
       </svg>
       Futuras Funciones
     </button>
+    @if (isPlatformAdmin()) {
+    <button type="button" (click)="setActiveTab('inbox')" [ngClass]="tabClass('inbox')" class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-t-lg px-3 py-3 font-instrument text-theme-sm font-semibold transition-all sm:px-4">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+        <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+      </svg>
+      Bandeja de soporte
+    </button>
+    }
   </div>
 
   <div class="p-4 sm:p-6">
-    @switch (activeTab) {
+    @switch (activeTab()) {
     @case ('manuals') { <app-manual-list></app-manual-list> }
     @case ('tickets') { <app-ticket-list></app-ticket-list> }
     @case ('roadmap') { <app-roadmap-view></app-roadmap-view> }
+    @case ('inbox') { @if (isPlatformAdmin()) { <app-support-inbox></app-support-inbox> } }
     }
   </div>
 </div>
