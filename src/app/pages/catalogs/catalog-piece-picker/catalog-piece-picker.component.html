@@ -1,0 +1,115 @@
+<app-modal [isOpen]="true" (close)="close.emit()" className="max-w-[720px] m-3 sm:m-4">
+    <div class="flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-4rem)]">
+        <div class="shrink-0 border-b border-[#E8D9A0] px-4 pb-3 pt-5 dark:border-[#4A474D] sm:px-6">
+            <h2 class="pr-12 font-instrument text-title-sm font-semibold text-[#191817] dark:text-[#E8C97A]">Agregar piezas</h2>
+            <p class="mt-0.5 font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">Piezas en venta de tu inventario.</p>
+
+            <!-- Sin <form>: el lector de códigos manda Enter y no debe cerrar ni agregar -->
+            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input type="search" placeholder="Nombre o código..." aria-label="Buscar pieza"
+                    [ngModel]="term()" (ngModelChange)="term.set($event); search()"
+                    class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3 py-2 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 dark:border-[#4A474D] dark:bg-[#232126] dark:text-white" />
+                <select aria-label="Filtrar por categoría" [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event); search()"
+                    class="rounded-xl border border-[#E8D9A0] bg-white px-3 py-2 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] sm:w-52 dark:border-[#4A474D] dark:bg-[#232126] dark:text-white">
+                    <option value="">Todas las categorías</option>
+                    @for (category of categories(); track category._id) {
+                    <option [value]="category._id">{{ category.name }}</option>
+                    }
+                </select>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <label class="flex cursor-pointer items-center gap-2 font-instrument text-theme-sm text-[#46424A] dark:text-gray-300">
+                    <input type="checkbox" class="size-4 accent-[#C69214]" [ngModel]="onlyWithPhoto()" (ngModelChange)="onlyWithPhoto.set($event)" />
+                    Solo con foto
+                </label>
+                @if (selectable().length > 0) {
+                <button type="button" (click)="toggleAllShown()"
+                    class="font-instrument text-theme-sm font-semibold text-[#9A6F0A] hover:underline dark:text-[#E8C97A]">
+                    {{ allShownPicked() ? 'Desmarcar las que se ven' : 'Marcar las que se ven (' + selectable().length + ')' }}
+                </button>
+                }
+            </div>
+        </div>
+
+        <div class="min-h-[12rem] flex-1 overflow-y-auto">
+            @if (failed()) {
+            <p class="px-6 py-10 text-center font-instrument text-theme-sm text-error-600 dark:text-error-400">No se pudieron cargar las piezas. Intenta de nuevo.</p>
+            } @else if (!loading() && shown().length === 0) {
+            <p class="px-6 py-10 text-center font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+                {{ onlyWithPhoto() && products().length > 0 ? 'Ninguna de las piezas cargadas tiene foto' : 'Ninguna pieza coincide' }}
+            </p>
+            }
+
+            <ul class="divide-y divide-[#E8D9A0] dark:divide-[#4A474D]">
+                @for (product of shown(); track product._id) {
+                @let inCatalog = excludedIds().has(product._id!);
+                <li>
+                    <label class="flex items-center gap-3 px-4 py-2.5 sm:px-6"
+                        [ngClass]="inCatalog ? 'opacity-55' : 'cursor-pointer hover:bg-[#FBF0C9]/40 dark:hover:bg-white/5'">
+                        <input type="checkbox" class="size-4 shrink-0 accent-[#C69214]" [disabled]="inCatalog"
+                            [checked]="inCatalog || picked().has(product._id!)" (change)="toggle(product)" />
+                        <div class="size-12 shrink-0 overflow-hidden rounded-lg bg-[#F5F0EC] dark:bg-[#232126]">
+                            @if (thumb(product); as src) {
+                            <img [src]="src" alt="" loading="lazy" class="size-full object-cover" />
+                            }
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-instrument text-theme-sm font-medium text-[#191817] dark:text-white truncate">{{ product.name }}</p>
+                            <p class="font-instrument text-theme-xs text-[#6B6560] dark:text-gray-400 truncate">
+                                {{ product.sku || product.barcode }}@if (categoryName(product)) { · {{ categoryName(product) }}}
+                                @if (product.jewelryDetails?.karatage) { · {{ product.jewelryDetails?.karatage }}}
+                            </p>
+                            <div class="mt-0.5 flex flex-wrap gap-1.5">
+                                @if (inCatalog) {
+                                <span class="font-instrument text-theme-xs text-[#6B6560] dark:text-gray-400">Ya está en el catálogo</span>
+                                }
+                                @if (isReserved(product)) {
+                                <span class="rounded-full bg-[#FBF0C9] px-2 font-instrument text-theme-xs text-[#9A6F0A] dark:bg-[#4A474D] dark:text-[#E8C97A]">Apartada: no sale hasta que se libere</span>
+                                }
+                                @if (!thumb(product)) {
+                                <span class="rounded-full bg-[#F5F0EC] px-2 font-instrument text-theme-xs text-[#46424A] dark:bg-white/5 dark:text-gray-400">Sin foto</span>
+                                }
+                            </div>
+                        </div>
+                        <span class="shrink-0 font-instrument text-theme-sm font-semibold text-[#191817] dark:text-white">
+                            {{ product.price | currency:'MXN':'symbol-narrow':'1.0-2' }}
+                        </span>
+                    </label>
+                </li>
+                }
+            </ul>
+
+            @if (loading()) {
+            <div class="flex justify-center px-4 py-6">
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-solid border-[#C69214] border-t-transparent"></div>
+            </div>
+            } @else if (hasMore()) {
+            <div class="px-4 py-4 text-center">
+                <button type="button" (click)="loadMore()"
+                    class="rounded-xl border border-[#E8D9A0] bg-white px-4 py-2 font-instrument text-theme-sm font-semibold text-[#191817] hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#232126] dark:text-gray-300">
+                    Cargar más ({{ products().length }} de {{ total() }})
+                </button>
+            </div>
+            }
+        </div>
+
+        <div class="shrink-0 border-t border-[#E8D9A0] px-4 py-3 dark:border-[#4A474D] sm:px-6">
+            @if (overRoom()) {
+            <p class="mb-2 font-instrument text-theme-xs text-error-600 dark:text-error-400">Al catálogo solo le caben {{ room() }} piezas más.</p>
+            }
+            <div class="flex items-center justify-between gap-3">
+                <p class="font-instrument text-theme-sm text-[#46424A] dark:text-gray-300">
+                    {{ picked().size }} {{ picked().size === 1 ? 'marcada' : 'marcadas' }}
+                </p>
+                <div class="flex gap-2">
+                    <button type="button" (click)="close.emit()"
+                        class="rounded-xl border border-[#E8D9A0] bg-white px-4 py-2.5 font-instrument text-sm font-semibold text-[#191817] hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#232126] dark:text-gray-300">Cancelar</button>
+                    <button type="button" (click)="confirm()" [disabled]="picked().size === 0 || overRoom()"
+                        class="rounded-xl bg-gradient-to-br from-[#C69214] to-[#FAC600] px-4 py-2.5 font-instrument text-sm font-semibold text-[#191817] shadow-theme-sm transition-all hover:from-[#9A6F0A] hover:to-[#C69214] disabled:cursor-not-allowed disabled:opacity-50 dark:text-white">
+                        Agregar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>

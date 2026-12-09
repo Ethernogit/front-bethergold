@@ -1,0 +1,240 @@
+@if (loading()) {
+<div class="flex justify-center px-4 py-16">
+    <div class="h-10 w-10 animate-spin rounded-full border-4 border-solid border-[#C69214] border-t-transparent"></div>
+</div>
+} @else if (notFound()) {
+<div class="rounded-2xl border border-[#E8D9A0] bg-white p-8 text-center shadow-theme-sm dark:border-[#4A474D] dark:bg-[#232126]">
+    <p class="font-instrument text-theme-sm text-[#46424A] dark:text-gray-300">No se encontró el catálogo.</p>
+    <a routerLink="/catalogs" class="mt-3 inline-block font-instrument text-theme-sm font-semibold text-[#9A6F0A] hover:underline dark:text-[#E8C97A]">Volver a la lista</a>
+</div>
+} @else {
+<!-- Sin <form>: un Enter (p. ej. del lector de códigos) no debe guardar. La página se desplaza completa. -->
+<div class="flex flex-col gap-4 pb-4">
+
+    <!-- Encabezado -->
+    <div class="rounded-2xl border border-[#E8D9A0] bg-white p-4 shadow-theme-sm dark:border-[#4A474D] dark:bg-[#232126] sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+                <a routerLink="/catalogs" class="font-instrument text-theme-xs font-semibold text-[#9A6F0A] hover:underline dark:text-[#E8C97A]">‹ Catálogos</a>
+                <h1 class="font-instrument text-title-sm font-semibold text-[#191817] dark:text-[#E8C97A] truncate">
+                    {{ isNew() ? 'Nuevo catálogo' : (title() || 'Catálogo') }}
+                </h1>
+                <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+                    {{ entries().length }} {{ entries().length === 1 ? 'renglón' : 'renglones' }} · {{ pieceIds().size }} {{ pieceIds().size === 1 ? 'pieza' : 'piezas' }}
+                    @if (dirty()) { · <span class="font-semibold text-[#9A6F0A] dark:text-[#E8C97A]">cambios sin guardar</span> }
+                </p>
+            </div>
+            @if (canEdit()) {
+            <button type="button" (click)="save()" [disabled]="saving() || (!dirty() && !isNew())"
+                class="rounded-xl bg-gradient-to-br from-[#C69214] to-[#FAC600] px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] shadow-theme-sm transition-all hover:from-[#9A6F0A] hover:to-[#C69214] disabled:cursor-not-allowed disabled:opacity-50 dark:text-white">
+                {{ saving() ? 'Guardando...' : 'Guardar' }}
+            </button>
+            }
+        </div>
+
+        <!-- PDF: se genera una vez y con el archivo listo se descarga, se abre o se comparte -->
+        @if (!isNew()) {
+        <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E8D9A0] pt-3 dark:border-[#4A474D]">
+            @if (dirty()) {
+            <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">Guarda los cambios para generar el PDF.</p>
+            } @else if (visibleInPdf() === 0) {
+            <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">Agrega piezas disponibles para generar el PDF.</p>
+            } @else if (pdfFile()) {
+            <span class="font-instrument text-theme-sm font-semibold text-success-700 dark:text-success-400">PDF listo</span>
+            <button type="button" (click)="downloadPdf()"
+                class="rounded-xl bg-[#191817] px-4 py-2 font-instrument text-sm font-semibold text-white hover:bg-[#46424A] dark:bg-white dark:text-[#191817]">Descargar</button>
+            @if (canShareFile()) {
+            <button type="button" (click)="sharePdf()"
+                class="rounded-xl border border-[#E8D9A0] bg-white px-4 py-2 font-instrument text-sm font-semibold text-[#191817] hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-gray-300">Compartir</button>
+            }
+            <button type="button" (click)="openPdf()"
+                class="rounded-xl border border-[#E8D9A0] bg-white px-4 py-2 font-instrument text-sm font-semibold text-[#191817] hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-gray-300">Ver / Imprimir</button>
+            } @else {
+            <button type="button" (click)="generatePdf()" [disabled]="generating()"
+                class="rounded-xl bg-[#191817] px-4 py-2 font-instrument text-sm font-semibold text-white hover:bg-[#46424A] disabled:opacity-60 dark:bg-white dark:text-[#191817]">
+                {{ generating() ? 'Bajando fotos y armando el PDF...' : 'Generar PDF' }}
+            </button>
+            <p class="font-instrument text-theme-xs text-[#6B6560] dark:text-gray-400">
+                Salen {{ visibleInPdf() }} {{ visibleInPdf() === 1 ? 'renglón' : 'renglones' }}, con los precios y la disponibilidad de este momento.
+            </p>
+            }
+        </div>
+        }
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+
+        <!-- Datos del catálogo -->
+        <section class="rounded-2xl border border-[#E8D9A0] bg-white p-4 shadow-theme-sm dark:border-[#4A474D] dark:bg-[#232126] sm:p-6">
+            <h2 class="font-instrument text-theme-sm font-semibold uppercase tracking-wider text-[#9A6F0A] dark:text-[#E8C97A]">Portada y opciones</h2>
+
+            <div class="mt-4 flex flex-col gap-4">
+                <div>
+                    <label for="catalog-title" class="mb-1.5 block font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">Título</label>
+                    <input id="catalog-title" type="text" maxlength="80" placeholder="Navidad 2026" [disabled]="!canEdit()"
+                        [ngModel]="title()" (ngModelChange)="title.set($event); touch()"
+                        class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3.5 py-2.5 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 disabled:opacity-70 dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-white" />
+                </div>
+
+                <div>
+                    <label for="catalog-subtitle" class="mb-1.5 block font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">Subtítulo <span class="font-normal text-[#6B6560]">(opcional)</span></label>
+                    <input id="catalog-subtitle" type="text" maxlength="120" placeholder="Oro, plata y diamantes" [disabled]="!canEdit()"
+                        [ngModel]="subtitle()" (ngModelChange)="subtitle.set($event); touch()"
+                        class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3.5 py-2.5 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 disabled:opacity-70 dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-white" />
+                </div>
+
+                <div>
+                    <label for="catalog-valid" class="mb-1.5 block font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">Precios válidos hasta <span class="font-normal text-[#6B6560]">(opcional)</span></label>
+                    <input id="catalog-valid" type="date" [disabled]="!canEdit()"
+                        [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event || ''); touch()"
+                        class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3.5 py-2.5 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 disabled:opacity-70 dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-white" />
+                    @if (catalog()?.expired && !dirty()) {
+                    <p class="mt-1 font-instrument text-theme-xs text-error-600 dark:text-error-400">Esa fecha ya pasó: cámbiala antes de mandar el catálogo.</p>
+                    }
+                </div>
+
+                <div>
+                    <label for="catalog-whatsapp" class="mb-1.5 block font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">WhatsApp de contacto <span class="font-normal text-[#6B6560]">(opcional)</span></label>
+                    <input id="catalog-whatsapp" type="tel" maxlength="20" placeholder="722 000 0000" [disabled]="!canEdit()"
+                        [ngModel]="whatsapp()" (ngModelChange)="whatsapp.set($event); touch()"
+                        class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3.5 py-2.5 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 disabled:opacity-70 dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-white" />
+                    <p class="mt-1 font-instrument text-theme-xs text-[#6B6560] dark:text-gray-500">Sale con su código QR en la última hoja. Vacío = el teléfono de la sucursal.</p>
+                </div>
+
+                <fieldset [disabled]="!canEdit()">
+                    <legend class="mb-1.5 block font-instrument text-theme-sm font-medium text-[#46424A] dark:text-gray-300">Tamaño de las piezas</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        @for (option of layouts; track option.value) {
+                        <label class="cursor-pointer rounded-xl border px-3 py-2 font-instrument transition-colors"
+                            [ngClass]="layout() === option.value
+                                ? 'border-[#C69214] bg-[#FBF0C9] dark:bg-[#4A474D]'
+                                : 'border-[#E8D9A0] hover:bg-[#FBF0C9]/40 dark:border-[#4A474D]'">
+                            <input type="radio" name="catalog-layout" class="sr-only" [value]="option.value"
+                                [checked]="layout() === option.value" (change)="layout.set(option.value); touch()" />
+                            <span class="block text-theme-sm font-semibold text-[#191817] dark:text-white">{{ option.label }}</span>
+                            <span class="block text-theme-xs text-[#6B6560] dark:text-gray-400">{{ option.help }}</span>
+                        </label>
+                        }
+                    </div>
+                </fieldset>
+
+                <div class="flex flex-col gap-2.5">
+                    <label class="flex cursor-pointer items-start gap-2.5 font-instrument text-theme-sm text-[#191817] dark:text-gray-200">
+                        <input type="checkbox" class="mt-0.5 size-4 accent-[#C69214]" [disabled]="!canEdit()"
+                            [ngModel]="showPrices()" (ngModelChange)="showPrices.set($event); touch()" />
+                        Mostrar precios
+                    </label>
+                    <label class="flex cursor-pointer items-start gap-2.5 font-instrument text-theme-sm text-[#191817] dark:text-gray-200"
+                        [ngClass]="showPrices() ? '' : 'opacity-50'">
+                        <input type="checkbox" class="mt-0.5 size-4 accent-[#C69214]" [disabled]="!canEdit() || !showPrices()"
+                            [ngModel]="showDiscounts()" (ngModelChange)="showDiscounts.set($event); touch()" />
+                        <span>Mostrar descuentos
+                            <span class="block text-theme-xs text-[#6B6560] dark:text-gray-400">Los que estén vigentes en Descuentos: precio tachado y el %.</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Piezas -->
+        <section class="min-w-0 rounded-2xl border border-[#E8D9A0] bg-white shadow-theme-sm dark:border-[#4A474D] dark:bg-[#232126]">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8D9A0] px-4 py-3 dark:border-[#4A474D] sm:px-6">
+                <h2 class="font-instrument text-theme-sm font-semibold uppercase tracking-wider text-[#9A6F0A] dark:text-[#E8C97A]">Piezas</h2>
+                @if (canEdit()) {
+                <div class="flex flex-wrap items-center gap-2">
+                    @if (loosePieceIds().length >= 2) {
+                    <button type="button" (click)="suggestGroups()" [disabled]="suggesting()"
+                        class="rounded-xl border border-[#E8D9A0] bg-white px-3 py-2 font-instrument text-theme-sm font-semibold text-[#191817] hover:bg-[#FBF0C9] disabled:opacity-60 dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-gray-300">
+                        {{ suggesting() ? 'Buscando...' : 'Sugerir grupos' }}
+                    </button>
+                    }
+                    <button type="button" (click)="pickerOpen.set(true)" [disabled]="room() <= 0"
+                        class="flex items-center gap-1.5 rounded-xl bg-[#C69214] px-3 py-2 font-instrument text-theme-sm font-semibold text-white hover:bg-[#9A6F0A] disabled:opacity-50">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                        Agregar piezas
+                    </button>
+                </div>
+                }
+            </div>
+
+            @if (hiddenEntries() > 0 || goneGroupPieces() > 0) {
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8D9A0] bg-error-50/60 px-4 py-2.5 dark:border-[#4A474D] dark:bg-error-500/10 sm:px-6">
+                <p class="font-instrument text-theme-sm text-error-700 dark:text-error-400">
+                    @if (hiddenEntries() > 0) {
+                    {{ hiddenEntries() }} {{ hiddenEntries() === 1 ? 'renglón ya no sale' : 'renglones ya no salen' }} en el PDF (pieza vendida, apartada o sin existencia).
+                    }
+                    @if (goneGroupPieces() > 0) {
+                    {{ goneGroupPieces() }} {{ goneGroupPieces() === 1 ? 'pieza de un grupo ya no está' : 'piezas de grupos ya no están' }} disponible{{ goneGroupPieces() === 1 ? '' : 's' }}.
+                    }
+                </p>
+                @if (canEdit()) {
+                <button type="button" (click)="removeUnavailable()"
+                    class="rounded-lg border border-error-200 bg-white px-3 py-1.5 font-instrument text-theme-xs font-semibold text-error-700 hover:bg-error-50 dark:border-error-500/30 dark:bg-transparent dark:text-error-400">
+                    Quitarlas del catálogo
+                </button>
+                }
+            </div>
+            }
+            @if (withoutPhoto() > 0) {
+            <p class="border-b border-[#E8D9A0] px-4 py-2 font-instrument text-theme-xs text-[#6B6560] dark:border-[#4A474D] dark:text-gray-400 sm:px-6">
+                {{ withoutPhoto() }} {{ withoutPhoto() === 1 ? 'renglón no tiene foto' : 'renglones no tienen foto' }}: en el PDF salen con un dibujo. Las fotos se suben en Productos.
+            </p>
+            }
+
+            @if (entries().length === 0) {
+            <div class="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
+                <div class="flex size-16 items-center justify-center rounded-full bg-[#FBF0C9] dark:bg-[#4A474D]">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-[#C69214]"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+                    {{ canEdit() ? 'Todavía no hay piezas. Usa "Agregar piezas" para elegirlas de tu inventario.' : 'Este catálogo no tiene piezas.' }}
+                </p>
+            </div>
+            } @else {
+            <app-catalog-entry-list [entries]="entries()" [canEdit]="canEdit()" [showPrices]="showPrices()"
+                (entriesChange)="onEntriesChange($event)"></app-catalog-entry-list>
+            <p class="border-t border-[#E8D9A0] px-4 py-2.5 font-instrument text-theme-xs text-[#6B6560] dark:border-[#4A474D] dark:text-gray-500 sm:px-6">
+                El PDF acomoda las piezas por categoría, en este orden. Marca dos o más para juntarlas en un renglón ("Desde $2,400 · 3 piezas").
+            </p>
+            }
+        </section>
+    </div>
+</div>
+}
+
+@if (pickerOpen()) {
+<app-catalog-piece-picker [excludedIds]="pieceIds()" [room]="room()"
+    (add)="onPiecesPicked($event)" (close)="pickerOpen.set(false)"></app-catalog-piece-picker>
+}
+
+<!-- Grupos sugeridos: mismo nombre y kilataje -->
+<app-modal [isOpen]="!!suggestions()" (close)="suggestions.set(null)" className="max-w-[560px] m-4 p-5 sm:p-7">
+    <h2 class="pr-10 font-instrument text-title-sm font-semibold text-[#191817] dark:text-[#E8C97A]">Grupos sugeridos</h2>
+    <p class="mt-1 font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+        Piezas con el mismo nombre y kilataje. Juntas ocupan un solo lugar en el catálogo, con el precio "desde" y cuántas hay.
+        Revisa que de verdad sean iguales: hay nombres genéricos que juntan piezas distintas.
+    </p>
+    <ul class="mt-4 max-h-[50dvh] divide-y divide-[#E8D9A0] overflow-y-auto dark:divide-[#4A474D]">
+        @for (group of suggestions() || []; track group.productIds[0]) {
+        <li class="flex items-center justify-between gap-3 py-3">
+            <div class="min-w-0">
+                <p class="font-instrument text-theme-sm font-semibold text-[#191817] dark:text-white break-words line-clamp-2">{{ group.title }}</p>
+                <p class="font-instrument text-theme-xs text-[#6B6560] dark:text-gray-400">
+                    {{ group.productIds.length }} piezas@if (group.karatage) { · {{ group.karatage }}} ·
+                    {{ group.minPrice | currency:'MXN':'symbol-narrow':'1.0-2' }}@if (group.maxPrice > group.minPrice) { a {{ group.maxPrice | currency:'MXN':'symbol-narrow':'1.0-2' }}}
+                </p>
+            </div>
+            <button type="button" (click)="acceptGroup(group)"
+                class="shrink-0 rounded-lg bg-[#C69214] px-3 py-1.5 font-instrument text-theme-sm font-semibold text-white hover:bg-[#9A6F0A]">Agrupar</button>
+        </li>
+        }
+    </ul>
+    <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" (click)="suggestions.set(null)"
+            class="rounded-xl border border-[#E8D9A0] bg-white px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-gray-300">Cerrar</button>
+        @if ((suggestions() || []).length > 1) {
+        <button type="button" (click)="acceptAllGroups()"
+            class="rounded-xl bg-gradient-to-br from-[#C69214] to-[#FAC600] px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] hover:from-[#9A6F0A] hover:to-[#C69214] dark:text-white">Agrupar todos</button>
+        }
+    </div>
+</app-modal>

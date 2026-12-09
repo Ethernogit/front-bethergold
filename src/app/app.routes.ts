@@ -440,6 +440,38 @@ export const routes: Routes = [
         title: 'Descuentos | Bethergold'
       },
 
+      // Catálogos de piezas en PDF (lo ve quien tenga catalogs:*)
+      {
+        path: 'catalogs',
+        loadComponent: () => import('./pages/catalogs/catalog-list/catalog-list.component').then(m => m.CatalogListComponent),
+        canActivate: [AuthGuard, PermissionGuard],
+        data: {
+          module: 'catalogs',
+          action: 'read'
+        },
+        title: 'Catálogos | Bethergold'
+      },
+      {
+        path: 'catalogs/new',
+        loadComponent: () => import('./pages/catalogs/catalog-editor/catalog-editor.component').then(m => m.CatalogEditorComponent),
+        canActivate: [AuthGuard, PermissionGuard],
+        data: {
+          module: 'catalogs',
+          action: 'create'
+        },
+        title: 'Nuevo Catálogo | Bethergold'
+      },
+      {
+        path: 'catalogs/:id',
+        loadComponent: () => import('./pages/catalogs/catalog-editor/catalog-editor.component').then(m => m.CatalogEditorComponent),
+        canActivate: [AuthGuard, PermissionGuard],
+        data: {
+          module: 'catalogs',
+          action: 'read'
+        },
+        title: 'Catálogo | Bethergold'
+      },
+
       // Ventas / Notas
       {
         path: 'sales/cash-cut',

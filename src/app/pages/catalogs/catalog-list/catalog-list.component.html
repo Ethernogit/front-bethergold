@@ -1,0 +1,161 @@
+<div class="h-full flex flex-col min-h-0">
+    <div class="rounded-2xl border border-[#E8D9A0] bg-white shadow-theme-sm dark:border-[#4A474D] dark:bg-[#232126] flex flex-col flex-1 min-h-[22rem]">
+        <div class="border-b border-[#E8D9A0] px-4 py-3 dark:border-[#4A474D] sm:px-6 shrink-0">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h1 class="font-instrument text-title-sm font-semibold text-[#191817] dark:text-[#E8C97A] truncate">Catálogos</h1>
+                    <p class="mt-0.5 font-instrument text-theme-sm text-[#6B6560] dark:text-gray-500 hidden sm:block">
+                        Elige piezas y manda a tus clientes un PDF con tu marca, fotos y precios.
+                    </p>
+                </div>
+                @if (permissionService.hasPermission('catalogs:create')) {
+                <a routerLink="/catalogs/new"
+                    class="flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#C69214] to-[#FAC600] px-3 py-2.5 sm:px-5 font-instrument text-sm font-semibold text-[#191817] dark:text-white shadow-theme-sm transition-all hover:from-[#9A6F0A] hover:to-[#C69214] hover:shadow-theme-md active:scale-[0.98] shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                    <span class="hidden sm:inline">Nuevo catálogo</span>
+                </a>
+                }
+            </div>
+            <div class="mt-3">
+                <input type="search" placeholder="Buscar por título..." aria-label="Buscar catálogo"
+                    [ngModel]="term()" (ngModelChange)="term.set($event)" (keyup.enter)="onSearch()" (search)="onSearch()"
+                    class="w-full rounded-xl border border-[#E8D9A0] bg-white px-3 py-2 font-instrument text-theme-sm text-[#191817] outline-none transition-all focus:border-[#C69214] focus:ring-2 focus:ring-[#C69214]/20 sm:max-w-xs dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-white" />
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-auto min-h-0">
+            @if (loading()) {
+            <div class="flex justify-center px-4 py-12">
+                <div class="h-10 w-10 animate-spin rounded-full border-4 border-solid border-[#C69214] border-t-transparent"></div>
+            </div>
+            } @else {
+            <!-- Celular: tarjetas -->
+            <div class="sm:hidden divide-y divide-[#E8D9A0] dark:divide-[#4A474D]">
+                @for (c of catalogs(); track c._id) {
+                <div class="flex items-center gap-2 px-4 py-3">
+                    <a [routerLink]="['/catalogs', c._id]" class="min-w-0 flex-1">
+                        <p class="font-instrument text-theme-sm font-semibold text-[#191817] dark:text-white truncate">{{ c.title }}</p>
+                        <p class="font-instrument text-theme-xs text-[#6B6560] dark:text-gray-400 truncate">
+                            {{ piecesLabel(c) }} · <ng-container *ngTemplateOutlet="validity; context: { $implicit: c }"></ng-container>
+                        </p>
+                    </a>
+                    <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }"></ng-container>
+                </div>
+                } @empty {
+                <ng-container *ngTemplateOutlet="empty"></ng-container>
+                }
+            </div>
+
+            <table class="hidden sm:table min-w-full divide-y divide-[#E8D9A0] dark:divide-[#4A474D]">
+                <thead class="bg-[#FBF0C9] dark:bg-[#232126] sticky top-0 z-10">
+                    <tr class="text-left font-instrument text-theme-xs font-semibold uppercase tracking-wider text-[#9A6F0A] dark:text-[#E8C97A]">
+                        <th scope="col" class="px-6 py-3">Catálogo</th>
+                        <th scope="col" class="px-6 py-3">Piezas</th>
+                        <th scope="col" class="px-6 py-3">Precios válidos hasta</th>
+                        <th scope="col" class="px-6 py-3 hidden lg:table-cell">Última edición</th>
+                        <th scope="col" class="px-6 py-3 text-right"><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E8D9A0] bg-white dark:divide-[#4A474D] dark:bg-[#232126]">
+                    @for (c of catalogs(); track c._id) {
+                    <tr class="transition-colors hover:bg-[#FBF0C9]/40 dark:hover:bg-white/5">
+                        <td class="px-6 py-4">
+                            <a [routerLink]="['/catalogs', c._id]" class="block max-w-xs">
+                                <span class="block font-instrument text-theme-sm font-semibold text-[#191817] hover:text-[#9A6F0A] dark:text-white truncate">{{ c.title }}</span>
+                                @if (c.subtitle) {
+                                <span class="block font-instrument text-theme-xs text-[#6B6560] dark:text-gray-500 truncate">{{ c.subtitle }}</span>
+                                }
+                            </a>
+                        </td>
+                        <td class="px-6 py-4 font-instrument text-theme-sm text-[#46424A] dark:text-gray-300 whitespace-nowrap">{{ piecesLabel(c) }}</td>
+                        <td class="px-6 py-4 font-instrument text-theme-sm text-[#46424A] dark:text-gray-300 whitespace-nowrap">
+                            <ng-container *ngTemplateOutlet="validity; context: { $implicit: c }"></ng-container>
+                        </td>
+                        <td class="px-6 py-4 font-instrument text-theme-sm text-[#46424A] dark:text-gray-300 hidden lg:table-cell whitespace-nowrap">
+                            {{ c.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+                        </td>
+                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }"></ng-container>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr><td colspan="5"><ng-container *ngTemplateOutlet="empty"></ng-container></td></tr>
+                    }
+                </tbody>
+            </table>
+            }
+        </div>
+
+        <div class="border-t border-[#E8D9A0] px-4 py-3 dark:border-[#4A474D] sm:px-6 shrink-0 rounded-b-2xl">
+            <div class="flex items-center justify-between gap-3">
+                <p class="font-instrument text-theme-sm text-[#46424A] dark:text-gray-300">
+                    {{ totalItems() }} {{ totalItems() === 1 ? 'catálogo' : 'catálogos' }}
+                </p>
+                @if (totalPages() > 1) {
+                <div class="flex items-center gap-2">
+                    <button type="button" (click)="onPageChange(currentPage() - 1)" [disabled]="currentPage() === 1"
+                        class="rounded-xl px-3 py-1.5 font-instrument text-theme-sm text-[#46424A] hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5">Anterior</button>
+                    <span class="font-instrument text-theme-sm text-[#46424A] dark:text-gray-300">{{ currentPage() }}/{{ totalPages() }}</span>
+                    <button type="button" (click)="onPageChange(currentPage() + 1)" [disabled]="currentPage() >= totalPages()"
+                        class="rounded-xl px-3 py-1.5 font-instrument text-theme-sm text-[#46424A] hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5">Siguiente</button>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmar borrado (sin confirm() del navegador) -->
+<app-modal [isOpen]="!!toDelete()" (close)="toDelete.set(null)" className="max-w-[420px] m-4 p-6">
+    <h2 class="pr-10 font-instrument text-title-sm font-semibold text-[#191817] dark:text-white">¿Borrar el catálogo?</h2>
+    <p class="mt-2 font-instrument text-theme-sm text-[#46424A] dark:text-gray-300">
+        <strong>{{ toDelete()?.title }}</strong> ya no saldrá en la lista. Las piezas y sus fotos no se tocan, y los PDF que ya mandaste siguen sirviendo.
+    </p>
+    <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" (click)="toDelete.set(null)"
+            class="rounded-xl border border-[#E8D9A0] bg-white px-5 py-2.5 font-instrument text-sm font-semibold text-[#191817] hover:bg-[#FBF0C9] dark:border-[#4A474D] dark:bg-[#3a383d] dark:text-gray-300">Cancelar</button>
+        <button type="button" (click)="confirmDelete()" [disabled]="deleting()"
+            class="rounded-xl bg-error-600 px-5 py-2.5 font-instrument text-sm font-semibold text-white hover:bg-error-700 disabled:opacity-60">
+            {{ deleting() ? 'Borrando...' : 'Borrar' }}
+        </button>
+    </div>
+</app-modal>
+
+<!-- validUntil es el fin del día de México que se eligió -->
+<ng-template #validity let-c>
+    @if (c.validUntil) {
+    <span [ngClass]="c.expired ? 'text-error-600 dark:text-error-400' : ''">
+        {{ c.validUntil | date:'dd/MM/yyyy':'-0600' }}{{ c.expired ? ' · vencido' : '' }}
+    </span>
+    } @else {
+    Sin fecha
+    }
+</ng-template>
+
+<ng-template #actions let-c>
+    <div class="inline-flex items-center gap-1 shrink-0">
+        <a [routerLink]="['/catalogs', c._id]" [attr.aria-label]="'Abrir ' + c.title"
+            class="rounded-lg p-2 text-[#46424A] transition-colors hover:bg-[#FBF0C9] dark:text-gray-300 dark:hover:bg-white/5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </a>
+        @if (permissionService.hasPermission('catalogs:delete')) {
+        <button type="button" (click)="toDelete.set(c)" [attr.aria-label]="'Borrar ' + c.title"
+            class="rounded-lg p-2 text-error-600 transition-colors hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/10">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+        }
+    </div>
+</ng-template>
+
+<ng-template #empty>
+    <div class="flex flex-col items-center justify-center gap-3 px-6 py-16">
+        <div class="flex size-16 items-center justify-center rounded-full bg-[#FBF0C9] dark:bg-[#4A474D]">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-[#C69214]"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+            {{ term() ? 'Ningún catálogo coincide con la búsqueda' : 'Todavía no hay catálogos' }}
+        </p>
+    </div>
+</ng-template>
