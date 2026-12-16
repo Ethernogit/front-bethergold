@@ -1,10 +1,11 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SucursalService } from '../../../shared/services/sucursal.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { LoginService } from '../../../shared/services/auth/login.service';
-import { environment } from '../../../../environments/environment';
+import { apiAssetUrl } from '../../../shared/utils/api-asset-url';
 
 @Component({
     selector: 'app-sucursal-print',
@@ -103,7 +104,7 @@ export class SucursalPrintConfigComponent implements OnInit {
                     });
 
                     if (printConfig.logoUrl) {
-                        this.previewLogoUrl = environment.apiUrl.replace('/api/v1', '') + printConfig.logoUrl;
+                        this.previewLogoUrl = apiAssetUrl(printConfig.logoUrl);
                     }
                 }
                 this.isLoading = false;
@@ -157,7 +158,7 @@ export class SucursalPrintConfigComponent implements OnInit {
 
         let logoSrc = this.previewLogoUrl || '';
         if (!logoSrc && formValue.printLogoUrl) {
-            logoSrc = environment.apiUrl.replace('/api/v1', '') + formValue.printLogoUrl;
+            logoSrc = apiAssetUrl(formValue.printLogoUrl);
         }
 
         const width = formValue.printTicketWidth || '80mm';
@@ -321,7 +322,9 @@ export class SucursalPrintConfigComponent implements OnInit {
 
         } catch (error) {
             console.error('Error', error);
-            this.toastService.error('Error al procesar la solicitud');
+            // The logo upload answers 400/413/503 with a message the user can act on
+            const body = (error as HttpErrorResponse)?.error as { error?: { message?: string } } | null;
+            this.toastService.error(body?.error?.message || 'Error al procesar la solicitud');
             this.isLoading = false;
         }
     }

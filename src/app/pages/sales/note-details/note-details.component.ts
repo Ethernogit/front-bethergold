@@ -9,7 +9,7 @@ import { ToastService } from '../../../shared/services/toast.service'; // Import
 import { PermissionService } from '../../../shared/services/auth/permission.service';
 import { GlobalPaymentComponent } from '../components/global-payment/global-payment.component';
 import { ClientSelectionModalComponent } from '../new-note/components/client-selection-modal/client-selection-modal.component';
-import { environment } from '../../../../environments/environment';
+import { apiAssetUrl } from '../../../shared/utils/api-asset-url';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 const pdfMakeConfig = pdfMake as any;
@@ -345,7 +345,7 @@ export class NoteDetailsComponent implements OnInit {
 
         let logoUrl = '';
         if (printConfig?.logoUrl) {
-            logoUrl = environment.apiUrl.replace('/api/v1', '') + printConfig.logoUrl;
+            logoUrl = apiAssetUrl(printConfig.logoUrl);
         }
         const orgName = sucursal?.name || 'Joyería';
 
@@ -830,7 +830,7 @@ export class NoteDetailsComponent implements OnInit {
 
             let base64Logo: string | null = null;
             if (printConfig?.logoUrl) {
-                const logoUrl = environment.apiUrl.replace('/api/v1', '') + printConfig.logoUrl;
+                const logoUrl = apiAssetUrl(printConfig.logoUrl);
                 try {
                     const response = await fetch(logoUrl);
                     const blob = await response.blob();

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
-import { environment } from '../../../environments/environment';
+import { apiAssetUrl } from '../utils/api-asset-url';
 import { QuoteDetail, QuoteDetailItem } from '../interfaces/quote.interfaces';
 
 pdfMake.addVirtualFileSystem(pdfFonts);
@@ -36,7 +36,7 @@ export class QuotePdfService {
         const logoUrl = quote.sucursalId?.printConfig?.logoUrl;
         if (!logoUrl) return null;
         try {
-            const response = await fetch(environment.apiUrl.replace('/api/v1', '') + logoUrl);
+            const response = await fetch(apiAssetUrl(logoUrl));
             const blob = await response.blob();
             return await new Promise<string>((resolve, reject) => {
                 const reader = new FileReader();
