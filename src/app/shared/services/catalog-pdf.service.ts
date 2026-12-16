@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-import { environment } from '../../../environments/environment';
 import { Catalog } from '../interfaces/catalog.interfaces';
 import { LoginService } from './auth/login.service';
+import { apiAssetUrl } from '../utils/api-asset-url';
 import { CatalogPdfAssets, buildCatalogDocument, catalogImageUrls, visibleEntries } from '../utils/catalog-pdf.builder';
 
 pdfMake.addVirtualFileSystem(pdfFonts);
@@ -79,8 +79,8 @@ export class CatalogPdfService {
     private loadLogo(catalog: Catalog): Promise<string | null> {
         const logoUrl = catalog.sucursalId?.printConfig?.logoUrl;
         if (!logoUrl) return Promise.resolve(null);
-        // El logo lo sirve el back (/uploads), igual que en la cotización
-        return this.toDataUrl(environment.apiUrl.replace('/api/v1', '') + logoUrl);
+        // Old logos are API paths (/uploads/logos/...), new ones absolute R2 URLs
+        return this.toDataUrl(apiAssetUrl(logoUrl));
     }
 
     private async toDataUrl(url: string): Promise<string | null> {
