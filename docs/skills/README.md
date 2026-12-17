@@ -34,7 +34,7 @@ Las skills se apoyan en los estándares en [`docs/standards/`](../standards/):
 
 ## Reglas y workflow
 
-- [`.claude/rules/workflow.md`](../../.claude/rules/workflow.md) — flujo SDD (Spec-Driven Design)
+- [`.claude/rules/workflow.md`](../../.claude/rules/workflow.md) — flujo de trabajo en pareja (`/pair`)
 - [`.claude/rules/architecture.md`](../../.claude/rules/architecture.md) — arquitectura del proyecto
 - [`.claude/rules/no-credentials-hardcode.md`](../../.claude/rules/no-credentials-hardcode.md) — regla siempre activa
 

@@ -1,40 +1,19 @@
 ---
-description: Spec-Driven Design (SDD) workflow — ES/EN/IT
+description: Flujo de trabajo en pareja (/pair) — ES/EN/IT
 ---
 
-# Flujo de trabajo — Spec-Driven Design (SDD)
+# Flujo de trabajo — en pareja
 
-> **EN summary:** Apply 4-phase SDD (Investigate → Spec → Plan → Implement) to every non-trivial task. Skip only for skill invocations, scheduled tasks, or trivial renames (after confirmation).
-> **IT summary:** Applica SDD a 4 fasi (Indagine → Specifica → Piano → Implementazione) a ogni compito non banale. Salta solo per skill, task ricorrenti o rename triviali (previa conferma).
+> **EN summary:** Investigate code and real data before proposing, agree on how each change will be verified, then work in small steps and stop for review after each one. Stop on any unagreed design decision, unrequested addition, or anything touching production. Never commit or deploy unasked. Full cycle: `/pair`.
+> **IT summary:** Indagare codice e dati reali prima di proporre, concordare come verificare ogni modifica, poi procedere a piccoli passi fermandosi per la revisione dopo ognuno. Fermarsi davanti a decisioni di design non concordate, aggiunte non richieste o qualsiasi cosa tocchi la produzione. Mai commit o deploy di propria iniziativa. Ciclo completo: `/pair`.
 
-Para CUALQUIER tarea en este proyecto (sin importar tamaño) aplica SDD con 4 fases:
+Reemplaza al flujo SDD. Las condiciones de parada y las reglas de producción viven en el `CLAUDE.md` de `bether/` y en el global; aquí va solo el ciclo. El detalle está en el skill `/pair` (`bether/.claude/skills/pair`).
 
-**Fase 1 — Investigación / Investigation / Indagine**: prompt vago ("refactorizar X", "añadir Y") → explorar primero (agente Explore o lecturas dirigidas) y devolver resumen factual del estado actual ANTES de proponer nada.
+1. **Investigar antes de proponer.** Leer el código que toca y mirar los datos reales (contra Atlas, solo lectura). El problema reportado seguido no es el real: si los datos contradicen la tarea, decirlo y replantear.
+2. **Acordar cómo se va a comprobar** antes de escribir: la respuesta real del endpoint, `ng build` y la pantalla, el PDF generado, o "verificación manual" dicho con esas palabras. Esa lista la aprueba el usuario.
+3. **Pasos chicos.** Un paso = una comprobación. Al terminar cada uno, mostrar la evidencia y parar.
+4. **Nunca commitear ni desplegar** por iniciativa propia. Proponer el mensaje; el usuario decide cuándo.
 
-**Fase 2 — Spec / Specification / Specifica**: prompt cargado de contexto → criticarlo primero. Identificar huecos, ambigüedades, supuestos no declarados, casos borde faltantes. Usar AskUserQuestion para resolver ambigüedades puntuales. Iterar hasta tener: objetivo, contratos entrada/salida, casos borde, qué NO hace, criterios de aceptación.
+No hace falta plan mode para cada tarea. Si la tarea es grande o no está clara, proponer un plan de 5 viñetas en el chat y esperar.
 
-**Fase 3 — Plan / Plan / Piano**: entrar en plan mode (EnterPlanMode). Presentar archivos a crear/modificar, contratos, orden de cambios, riesgos. NO escribir código aunque el plan parezca obvio. Esperar aprobación vía ExitPlanMode.
-
-**Fase 4 — Implementar / Implement / Implementare**: tareas pequeñas, avisar de desviaciones. Si a mitad se descubre algo que invalida la spec → parar y volver a Fase 2.
-
-## Excepciones (NO aplicar SDD) / Exceptions / Eccezioni
-
-- **Skills**: si el prompt invoca o claramente corresponde a una skill (`/review`, `/security-review`, `/simplify`, `/init`, `/schedule`, `/loop`, `skill-creator`, `update-config`, `fewer-permission-prompts`, etc.) → invocar la skill directamente vía el tool `Skill`. La skill ya define su propio flujo.
-- **Tareas recurrentes / programadas**: prompts tipo "cada X minutos…", "programa…", "checkea cada…" → usar skills `loop` o `schedule` directamente, no SDD.
-- **Fixes triviales o renombres**: pueden saltar a implementación directa, pero CONFIRMAR con el usuario antes de saltar fases.
-
-## Reglas operativas / Operational rules / Regole operative
-
-- No adivinar el modo: prompt vago → investigar; prompt cargado → criticar.
-- Si el usuario quiere saltar fases lo dirá explícitamente ("directo a código", "sin plan", "skip planning").
-- En Fase 3 NO escribir código aunque el plan parezca obvio — esperar OK explícito.
 - **Respuestas al usuario**: el agente debe responder en los tres idiomas (Español → English → Italiano) cuando el usuario interactúe.
-
-## Clasificación del primer turno / First-turn classification / Classificazione del primo turno
-
-1. ¿Es una skill o tarea recurrente? → invocar skill directamente, NO SDD.
-2. ¿Es fix trivial / renombre? → confirmar con usuario y saltar a implementación.
-3. ¿Prompt vago? → Fase 1 (investigar).
-4. ¿Prompt cargado de contexto? → Fase 2 (criticar spec).
-
-Nunca saltar a Edit/Write sin Plan aprobado, salvo las excepciones anteriores.
