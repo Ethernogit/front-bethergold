@@ -4,6 +4,7 @@ import { Observable, map, catchError, throwError } from 'rxjs';
 import { Role, Permission } from '../../interfaces/auth.interfaces';
 import { environment } from '../../../../environments/environment';
 import { LoginService } from '../auth/login.service';
+import { apiErrorMessage } from '../../utils/api-error';
 
 export interface RoleResponse {
   success: boolean;
@@ -50,17 +51,11 @@ export class RoleService {
   /**
    * Manejar errores HTTP
    */
-  private handleError = (error: any): Observable<never> => {
+  private handleError = (error: unknown): Observable<never> => {
     console.error('Role service error:', error);
-    let errorMessage = 'Error en el servicio de roles';
-
-    if (error.error?.message) {
-      errorMessage = error.error.message;
-    } else if (error.message) {
-      errorMessage = error.message;
-    }
-
-    return throwError(() => new Error(errorMessage));
+    // El back manda el motivo en error.error.message; antes se leía error.message y solo salía
+    // "Http failure response for …: 403 OK"
+    return throwError(() => new Error(apiErrorMessage(error, 'Error en el servicio de roles')));
   };
 
   /**

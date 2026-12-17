@@ -6,6 +6,7 @@ import { RolesListComponent } from '../../shared/components/admin/roles/roles-li
 import { Permission, Role } from '../../shared/interfaces/auth.interfaces';
 import { PermissionService } from '../../shared/services/auth/permission.service';
 import { RoleService } from '../../shared/services/rbca/role.service';
+import { ToastService } from '../../shared/services/toast.service';
 
 @Component({
   selector: 'app-roles',
@@ -31,7 +32,8 @@ export class RolesComponent {
 
   constructor(
     private permissionService: PermissionService,
-    private roleService: RoleService
+    private roleService: RoleService,
+    private toastService: ToastService
   ) { }
 
   ngOnInit() {
@@ -148,42 +150,10 @@ export class RolesComponent {
       console.error('=== ROLE SUBMIT ERROR ===');
       console.error('Error saving role:', error);
 
-      // Mostrar el error al usuario
-      if (error instanceof Error) {
-        alert(`Error al guardar el rol: ${error.message}`);
-      } else {
-        alert('Error desconocido al guardar el rol');
-      }
-
-      // Fallback: comportamiento anterior en caso de error de API
-      try {
-        if (this.editMode && roleData.id) {
-          // Actualizar rol existente
-          const index = this.roles.findIndex(r => r.id === roleData.id);
-          if (index !== -1) {
-            this.roles[index] = {
-              ...roleData,
-              updatedAt: new Date()
-            };
-          }
-          console.log('Rol actualizado (fallback):', roleData);
-        } else {
-          // Crear nuevo rol
-          const newRole: Role = {
-            ...roleData,
-            id: (Date.now()).toString(),
-            createdAt: new Date(),
-            updatedAt: new Date()
-          };
-          this.roles.unshift(newRole);
-          console.log('Nuevo rol creado (fallback):', newRole);
-        }
-
-        this.showForm = false;
-        this.selectedRole = null;
-      } catch (fallbackError) {
-        console.error('Error in fallback:', fallbackError);
-      }
+      // El rol NO se guardó: se avisa y el formulario queda abierto con lo capturado. Antes había un
+      // "fallback" que actualizaba la lista como si se hubiera guardado y el usuario creía que sí.
+      const motivo = error instanceof Error ? error.message : 'Error desconocido';
+      this.toastService.error(`No se guardó el rol. ${motivo}`, 8000);
     } finally {
       this.isLoading = false;
       console.log('=== ROLE SUBMIT END ===');
@@ -236,13 +206,9 @@ export class RolesComponent {
 
     } catch (error) {
       console.error('Error deleting role:', error);
-      // Fallback: comportamiento anterior en caso de error de API
-      try {
-        this.roles = this.roles.filter(r => r.id !== this.roleToDelete!.id);
-        console.log('Rol eliminado (fallback):', this.roleToDelete);
-      } catch (fallbackError) {
-        console.error('Error in delete fallback:', fallbackError);
-      }
+      // No se borró: el rol se queda en la lista (antes se quitaba igual)
+      const motivo = error instanceof Error ? error.message : 'Error desconocido';
+      this.toastService.error(`No se eliminó el rol. ${motivo}`, 8000);
     } finally {
       this.isLoading = false;
       this.showDeleteModal = false;
