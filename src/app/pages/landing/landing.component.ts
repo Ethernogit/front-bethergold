@@ -1,7 +1,9 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { LoginService } from '../../shared/services/auth/login.service';
+import { DesktopAppService, DesktopRelease } from '../../shared/services/desktop-app.service';
+import { USER_MANUALS } from '../support/manuals/user-manuals.data';
 
 interface ComingSoonItem {
   icon: string;
@@ -19,10 +21,28 @@ interface ComingSoonItem {
 export class LandingComponent implements OnInit {
   constructor(private loginService: LoginService, private router: Router) {}
 
+  private desktopApp = inject(DesktopAppService);
+
+  /** Liga fija del instalador de Windows (siempre la última versión). */
+  readonly desktopDownloadUrl = DesktopAppService.DOWNLOAD_URL;
+  /** Guía de la app (la misma de Ayuda › Manuales); null si todavía no está en la lista: no se muestra la liga. */
+  readonly desktopGuideUrl = DesktopAppService.guideUrl(USER_MANUALS);
+  /** Lo que hace la app de escritorio (sección Descargas). */
+  readonly desktopHighlights = [
+    'Funciona con impresoras Zebra y con las que usan TSPL, como Ribetec.',
+    'Diseña tu etiqueta a tu gusto: acomoda los datos, pon tu logo y hazla distinta por categoría.',
+    'Se actualiza sola al abrir: no tienes que volver a instalarla.',
+    'Entras con tu misma cuenta de Bether Gold.',
+  ];
+  /** Versión publicada; null mientras carga o si no se pudo leer (la descarga funciona igual). */
+  desktopRelease = signal<DesktopRelease | null>(null);
+
   ngOnInit() {
     if (this.loginService.isAuthenticated()) {
       this.router.navigate(['/dashboard']);
+      return;
     }
+    this.desktopApp.latestRelease().subscribe((release) => this.desktopRelease.set(release));
   }
   lightboxSrc: string | null = null;
   lightboxAlt = '';
@@ -76,8 +96,8 @@ export class LandingComponent implements OnInit {
     {
       icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0H3" /></svg>`,
       title: 'Versión de Escritorio',
-      description: 'Aplicación instalable para Windows y macOS con soporte sin conexión y mayor velocidad.',
-      eta: 'Próximo trimestre'
+      description: 'Ya puedes imprimir tus etiquetas desde Windows (ve Descargas). Le seguimos agregando funciones.',
+      eta: 'Ya disponible'
     },
     {
       icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 8.25h3m-3 3h3m-6 3h.008v.008H6.75V15Zm0-3h.008v.008H6.75V12Zm0-3h.008v.008H6.75V9Z" /></svg>`,
