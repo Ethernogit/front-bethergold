@@ -42,6 +42,17 @@ export const USER_MANUALS: UserManual[] = [
         updated: '2026-12-07'
     },
     {
+        // Desktop app (not in the side menu): next to Productos because it prints their labels.
+        // The landing's Descargas section links to this same file (DesktopAppService.GUIDE_FILE).
+        id: 'etiquetas-escritorio',
+        title: 'App de etiquetas',
+        audience: 'Para el dueño y el mostrador',
+        summary: 'Instalar la app en Windows, conectar la impresora, imprimir etiquetas y hacer tu propio diseño.',
+        file: 'Guia-Etiquetas-Escritorio-Bether-Gold.pdf',
+        pages: 14,
+        updated: '2026-12-30'
+    },
+    {
         id: 'inventario',
         title: 'Inventario',
         audience: 'Para el dueño y el mostrador',
