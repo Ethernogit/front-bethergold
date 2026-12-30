@@ -383,6 +383,12 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         title: 'Centro de Ayuda | Bethergold'
       },
+      {
+        path: 'descargas',
+        loadComponent: () => import('./pages/downloads/downloads.component').then(m => m.DownloadsComponent),
+        canActivate: [AuthGuard],
+        title: 'Descargas | Bethergold'
+      },
 
       // Reportes
       {

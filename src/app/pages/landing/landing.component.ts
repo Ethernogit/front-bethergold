@@ -28,12 +28,7 @@ export class LandingComponent implements OnInit {
   /** Guía de la app (la misma de Ayuda › Manuales); null si todavía no está en la lista: no se muestra la liga. */
   readonly desktopGuideUrl = DesktopAppService.guideUrl(USER_MANUALS);
   /** Lo que hace la app de escritorio (sección Descargas). */
-  readonly desktopHighlights = [
-    'Funciona con impresoras Zebra y con las que usan TSPL, como Ribetec.',
-    'Diseña tu etiqueta a tu gusto: acomoda los datos, pon tu logo y hazla distinta por categoría.',
-    'Se actualiza sola al abrir: no tienes que volver a instalarla.',
-    'Entras con tu misma cuenta de Bether Gold.',
-  ];
+  readonly desktopHighlights = DesktopAppService.HIGHLIGHTS;
   /** Versión publicada; null mientras carga o si no se pudo leer (la descarga funciona igual). */
   desktopRelease = signal<DesktopRelease | null>(null);
 

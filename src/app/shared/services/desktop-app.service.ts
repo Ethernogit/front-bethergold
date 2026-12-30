@@ -37,6 +37,13 @@ export class DesktopAppService {
   static readonly DOWNLOAD_URL = 'https://fotos.bethergold.com/desktop/windows/BetherGold.msi';
   /** PDF de la guía en public/manuales/ (su entrada en USER_MANUALS da la fecha para la liga). */
   static readonly GUIDE_FILE = 'Guia-Etiquetas-Escritorio-Bether-Gold.pdf';
+  /** Lo que hace la app, para la portada y la página Descargas del panel. */
+  static readonly HIGHLIGHTS: readonly string[] = [
+    'Funciona con impresoras Zebra y con las que usan TSPL, como Ribetec.',
+    'Diseña tu etiqueta a tu gusto: acomoda los datos, pon tu logo y hazla distinta por categoría.',
+    'Se actualiza sola al abrir: no tienes que volver a instalarla.',
+    'Entras con tu misma cuenta de Bether Gold.',
+  ];
   private static readonly MANIFEST_URL = 'https://fotos.bethergold.com/desktop/windows/manifest.json';
 
   // HttpBackend se salta los interceptores: el AuthInterceptor le pondría el token de la
