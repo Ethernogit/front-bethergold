@@ -1,0 +1,98 @@
+<div class="rounded-2xl border border-[#E8D9A0] bg-white shadow-theme-sm dark:border-[#4A474D] dark:bg-[#232126]">
+  <!-- Header, same as Ayuda y Novedades -->
+  <div class="border-b border-[#E8D9A0] px-4 pb-3 pt-3 dark:border-[#4A474D] sm:px-6">
+    <h1 class="font-instrument text-title-sm font-semibold text-[#191817] dark:text-[#E8C97A]">Descargas</h1>
+    <p class="mt-1 font-instrument text-theme-sm text-[#6B6560] dark:text-gray-500">
+      Programas para usar Bether Gold en la computadora de tu tienda.
+    </p>
+  </div>
+
+  <div class="p-4 sm:p-6">
+    <div
+      class="grid grid-cols-1 gap-8 rounded-xl border border-[#E8D9A0] bg-white p-5 shadow-theme-sm dark:border-[#4A474D] dark:bg-[#3a383d] sm:p-6 lg:grid-cols-2">
+      <!-- Descargar e instalar -->
+      <div>
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#FBF0C9] text-[#9A6F0A] dark:bg-[#4A474D] dark:text-[#E8C97A]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-instrument text-lg font-semibold text-[#191817] dark:text-white">Bether Gold Etiquetas</h2>
+            <p class="font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+              Para Windows 10 y 11
+              @if (release(); as r) {
+                · Versión {{ r.version }}@if (r.sizeMb) { · {{ r.sizeMb }} MB}
+              }
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-4 font-instrument text-theme-sm text-[#191817] dark:text-gray-300">
+          Imprime las etiquetas de tus piezas directo en tu impresora, con tu propio diseño.
+        </p>
+
+        <a [href]="downloadUrl"
+          class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 font-instrument text-theme-sm font-semibold text-white shadow-theme-sm transition-opacity hover:opacity-90 sm:w-auto"
+          style="background: linear-gradient(135deg, #C69214, #FAC600);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Descargar para Windows
+        </a>
+
+        <h3 class="mt-6 font-instrument text-theme-sm font-semibold text-[#191817] dark:text-white">Cómo instalarla</h3>
+        <ol class="mt-2 list-decimal space-y-2 pl-5 font-instrument text-theme-sm text-[#6B6560] dark:text-gray-400">
+          <li>Da clic en <strong class="text-[#191817] dark:text-gray-200">Descargar para Windows</strong> y abre el archivo que se bajó.</li>
+          <li>Si Windows dice <strong class="text-[#191817] dark:text-gray-200">«Windows protegió tu PC»</strong>, da clic en
+            <strong class="text-[#191817] dark:text-gray-200">«Más información»</strong> y luego en
+            <strong class="text-[#191817] dark:text-gray-200">«Ejecutar de todas formas»</strong>.</li>
+          <li>Se instala sola, sin pedir permisos de administrador. Ábrela desde el escritorio o el menú Inicio y entra con tu misma cuenta.</li>
+        </ol>
+
+        <p class="mt-4 rounded-lg bg-[#FFF8E7] px-3 py-2 font-instrument text-xs text-[#6B6560] dark:bg-[#4A474D] dark:text-gray-300">
+          ¿Ya la tienes instalada? No hace falta volver a bajarla: se actualiza sola cada vez que la abres.
+        </p>
+
+        @if (guideUrl) {
+          <a [href]="guideUrl" target="_blank" rel="noopener"
+            class="mt-4 inline-flex items-center gap-2 font-instrument text-theme-sm font-semibold text-[#9A6F0A] hover:underline dark:text-[#E8C97A]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            Guía para instalarla y usarla (PDF)
+          </a>
+        }
+      </div>
+
+      <!-- Qué hace -->
+      <div>
+        <h3 class="font-instrument text-theme-sm font-semibold uppercase tracking-wide text-[#9A6F0A] dark:text-[#E8C97A]">Qué hace</h3>
+        <ul class="mt-3 space-y-3">
+          @for (point of highlights; track point) {
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+                style="background: linear-gradient(135deg, #C69214, #FAC600);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="font-instrument text-theme-sm text-[#191817] dark:text-gray-300">{{ point }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
