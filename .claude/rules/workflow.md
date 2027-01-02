@@ -9,11 +9,11 @@ description: Flujo de trabajo en pareja (/pair) — ES/EN/IT
 
 Reemplaza al flujo SDD. Las condiciones de parada y las reglas de producción viven en el `CLAUDE.md` de `bether/` y en el global; aquí va solo el ciclo. El detalle está en el skill `/pair` (`bether/.claude/skills/pair`).
 
-1. **Investigar antes de proponer.** Leer el código que toca y mirar los datos reales (contra Atlas, solo lectura). El problema reportado seguido no es el real: si los datos contradicen la tarea, decirlo y replantear.
+1. **Investigar antes de proponer.** Leer el código que toca y mirar los datos reales (Atlas es producción: leer sí; escribir solo en la organización Demo Bether). El problema reportado seguido no es el real: si los datos contradicen la tarea, decirlo y replantear.
 2. **Acordar cómo se va a comprobar** antes de escribir: la respuesta real del endpoint, `ng build` y la pantalla, el PDF generado, o "verificación manual" dicho con esas palabras. Esa lista la aprueba el usuario.
 3. **Pasos chicos.** Un paso = una comprobación. Al terminar cada uno, mostrar la evidencia y parar.
 4. **Nunca commitear ni desplegar** por iniciativa propia. Proponer el mensaje; el usuario decide cuándo.
 
 No hace falta plan mode para cada tarea. Si la tarea es grande o no está clara, proponer un plan de 5 viñetas en el chat y esperar.
 
-- **Respuestas al usuario**: el agente debe responder en los tres idiomas (Español → English → Italiano) cuando el usuario interactúe.
+- **Respuestas al usuario**: en español.
