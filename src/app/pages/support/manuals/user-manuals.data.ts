@@ -49,8 +49,8 @@ export const USER_MANUALS: UserManual[] = [
         audience: 'Para el dueño y el mostrador',
         summary: 'Instalar la app en Windows, conectar la impresora, imprimir etiquetas y hacer tu propio diseño.',
         file: 'Guia-Etiquetas-Escritorio-Bether-Gold.pdf',
-        pages: 14,
-        updated: '2026-12-30'
+        pages: 15,
+        updated: '2027-01-01'
     },
     {
         id: 'inventario',
